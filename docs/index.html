@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bey Lab</title>
+<meta name="claude:search" content="Bey Lab is a Beyblade X parts helper for a set of six tops. It shows which blade, ratchet and bit each stock top came with, lets you mix and match parts to build new combos, sets up fair fights between two builds, and lists tournament-proven combos. Bright sky blue page with sticker-style photos of the parts. Also: Beyblade combo builder, matchup maker, inventory.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#79cdff">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,800&family=Barlow:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Bey Lab</h1>
+  <nav aria-label="Views">
+    <a href="#tops">Our tops</a><a href="#build">Build</a><a href="#fights">Fair fights</a><a href="#best">Best builds</a>
+  </nav>
+</header>
+
+<main>
+  <section id="v-tops" hidden>
+    <h2>The six tops, just like in the box</h2>
+    <p class="lead">Parts all mixed up? Match the pictures to put each top back together.</p>
+    <div id="toplist"></div>
+  </section>
+
+  <section id="v-build" hidden>
+    <h2 class="sr">Build a top</h2>
+    <div class="lab">
+      <div class="stage">
+        <div class="float">
+          <svg class="bowl" viewBox="0 0 400 150" aria-hidden="true" preserveAspectRatio="none">
+            <ellipse cx="200" cy="84" rx="196" ry="64" fill="#0f1538" opacity=".16"/>
+            <ellipse cx="200" cy="74" rx="196" ry="66" fill="#fff"/>
+            <ellipse cx="200" cy="76" rx="172" ry="54" fill="#dfe9f3"/>
+            <ellipse cx="200" cy="76" rx="172" ry="54" fill="none" stroke="#17a34a" stroke-width="7" stroke-dasharray="6 4"/>
+            <ellipse cx="200" cy="82" rx="120" ry="34" fill="#f7fafd"/>
+          </svg>
+          <div id="stack"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <div id="pickers"></div>
+        <div class="buttons">
+          <button id="rip" class="hot">Let it rip!</button>
+          <button id="surprise">Surprise me</button>
+          <button id="save"></button>
+        </div>
+      </div>
+    </div>
+    <div class="white"><div id="result"></div></div>
+    <div class="saved"><h2>Saved builds</h2><div id="saved"></div></div>
+  </section>
+
+  <section id="v-fights" hidden>
+    <h2 class="sr">Fair fights</h2>
+    <div id="ring"></div>
+    <div class="white">
+      <h2>Build six tops, play three fair fights</h2>
+      <p class="lead">This uses all 18 parts one time. Build them all, then battle. No swapping! Tap a fight to keep score.</p>
+      <div id="six" class="fights three"></div>
+    </div>
+    <div class="pad">
+      <h2>More fair fights to try</h2>
+      <p class="lead">Tap one to put it in the ring.</p>
+      <div id="picks" class="fights"></div>
+    </div>
+    <div class="white">
+      <h2>Beat the boss</h2>
+      <p class="lead">Wand Wizard 1-60 Hexa is too strong for a normal fight. Nothing else in the box can match it. So give the other player a head start.</p>
+      <div id="boss" class="fights three"></div>
+      <p class="fine">First to 4 points wins. A spin finish is 1 point. A burst or an over finish is 2. An xtreme finish is 3.</p>
+    </div>
+  </section>
+
+  <section id="v-best" hidden>
+    <h2>Wand Wizard 1-60 Hexa is the one to beat</h2>
+    <p class="lead">These are real tournament builds you can make with the parts you have. The bar shows how many times each one made a “top cut”, the last few players left in a tournament. Tap one to build it.</p>
+    <div id="records"></div>
+    <div class="white">
+      <h2>Your three-top tournament team</h2>
+      <p class="lead">In a real 3-on-3 match, you can’t use the same part twice. This team works, because it uses nine different parts.</p>
+      <div id="team" class="fights three"></div>
+    </div>
+    <div class="pad">
+      <h2>The best build for each blade</h2>
+      <div id="each"></div>
+    </div>
+    <div class="white two">
+      <div><h2>Parts to grab first</h2><ul id="good"></ul></div>
+      <div><h2>Parts for silly battles</h2><ul id="silly"></ul></div>
+    </div>
+    <div class="pad sources">
+      <h2>Where this comes from</h2>
+      <p><b>Tournament numbers</b> are from <a href="https://beywatch.gg/">Beywatch</a>, which collects results from thousands of tournaments. We read them on December 25, 2026 and compared them with <a href="https://bbxhub.net/meta/wizard-rod">BBXHub</a> and <a href="https://gonexthobbies.com/blogs/news/best-beyblade-x-combos">Go Next Hobbies</a>. Those sites use the Japanese names: Wizard Rod is Wand Wizard, Shark Scale is Scale Shark, and Hells Hammer is Hammer Incendio.</p>
+      <p><b>Power and fair fight scores</b> are our own estimates. They start from how often tournament players pick each part and which parts work well together. Tournaments don’t have results for most of the 216 builds here, so treat the scores as a good guess. Your launch matters a lot too.</p>
+      <p><b>Your own battles make the guesses better.</b> Tap who won in the ring, and that matchup’s score moves toward what really happened.</p>
+      <p><b>Box numbers</b> and photos are from the backs of your boxes.</p>
+      <p id="sync" class="fine" role="status"></p>
+      <claude-share></claude-share>
+    </div>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
