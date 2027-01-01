@@ -63,10 +63,49 @@
     keep();
   }
 
+  // ---------- launch speeds: one small document each, { who, rpm, at }. Waiting ones are kept apart
+  // from the builds so that older saved data still loads. null means "remove it".
+  const LKEY = 'bey-lab-launches-v1', people = (window.BEY_PLAYERS || [['one'], ['two']]).map((p) => p[0]), got = {};
+  let late = {}, onLaunch = () => {};
+  try { const w = JSON.parse(localStorage.getItem(LKEY)); if (w && typeof w === 'object') late = w; } catch {}
+  const keepLate = () => { try { localStorage.setItem(LKEY, JSON.stringify(late)); } catch {} };
+  function launches() {
+    const all = { ...Object.assign({}, ...Object.values(got)), ...late };
+    return Object.entries(all).filter(([id, d]) => /^[\w-]+$/.test(id) && d && people.includes(d.who) && num(d.rpm) >= 1000 && num(d.rpm) < 30000)
+      .map(([id, d]) => ({ id, who: d.who, rpm: num(d.rpm), at: num(d.at) })).sort((x, y) => y.at - x.at);
+  }
+  function change(id, d) { late[id] = d; keepLate(); onLaunch(); sendLate(); }
+  const addLaunch = (who, rpm) => { const at = Date.now(), id = at.toString(36) + Math.random().toString(36).slice(2, 6); change(id, { who, rpm, at }); return id; };
+  const dropLaunch = (id) => change(id, null);
+  const putBack = ({ id, who, rpm, at }) => change(id, { who, rpm, at });
+  const moveLaunch = (id, who) => { const l = launches().find((x) => x.id === id); if (l) putBack({ ...l, who }); };
+  async function sendLate() {
+    if (!db) return;
+    for (const id of Object.keys(late)) {
+      if (busy.has('launch ' + id)) continue;
+      const d = late[id], doc = db.doc('launches/' + id); busy.add('launch ' + id);
+      try {
+        await (d ? doc.set(d) : doc.delete());
+        if (late[id] === d) { for (const g of Object.values(got)) { if (!d) delete g[id]; else if (g[id]) g[id] = d; } if (d) (got.sent ||= {})[id] = d; delete late[id]; keepLate(); }
+      } catch {} finally { busy.delete('launch ' + id); }
+      if (id in late && late[id] !== d) sendLate();
+    }
+  }
+  function listenLaunches() {
+    const c = db.collection('launches'), take = (k) => [(snap) => {
+      got[k] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data() || {}]));
+      if (k === 'recent' && !snap.metadata.fromCache) { got.sent = {}; sendLate(); }
+      onLaunch();
+    }, () => {}];
+    for (const p of people) c.where('who', '==', p).orderBy('rpm', 'desc').limit(1).onSnapshot(...take(p));
+    c.orderBy('at', 'desc').limit(300).onSnapshot(...take('recent'));
+  }
+
   async function connect(status) {
     const timer = setTimeout(() => status(false), 10000);
     try { db = await self.claude?.use?.('db') ?? null; } catch { db = null; }
     if (!db) { clearTimeout(timer); return status(false); }
+    listenLaunches();
     for (const c of ['builds', 'scores']) db.collection(c).onSnapshot((snap) => {
       base[c] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data() || {}]));
       if (!snap.metadata.fromCache && !live[c]) { live[c] = true; flush(); }
@@ -74,5 +113,6 @@
       onChange();
     }, () => { live[c] = false; clearTimeout(timer); status(false); onChange(); });
   }
-  window.STORE = { score, addWin, has, setBuild, builds, connect, watch: (f) => { onChange = f; } };
+  window.STORE = { score, addWin, has, setBuild, builds, connect, watch: (f) => { onChange = f; },
+    launches, addLaunch, dropLaunch, putBack, moveLaunch, watchLaunches: (f) => { onLaunch = f; } };
 })();

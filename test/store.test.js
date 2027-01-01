@@ -12,7 +12,10 @@ function cloud(docs = {}) {
       set: async (v) => { await tick(); if (c.fail) throw { code: 'unavailable' }; docs[p] = v; tell(); },
       delete: async () => { await tick(); if (c.fail) throw { code: 'unavailable' }; delete docs[p]; tell(); },
     }),
-    collection: (col) => ({ onSnapshot: (f) => { subs.push([col, f]); setTimeout(() => f(snap(col)), 10); } }),
+    collection: (col) => {
+      const q = { where: () => q, orderBy: () => q, limit: () => q, onSnapshot: (f) => { subs.push([col, f]); setTimeout(() => f(snap(col)), 10); } };
+      return q;
+    },
   };
   return c;
 }
@@ -61,4 +64,21 @@ test('a failed save is kept and sent later', async () => {
   assert.deepEqual([...a.score('x', 'y')], [1, 0]); assert.ok(a.has('k'));
   c.fail = false; a.addWin('x', 'y'); await wait(); await wait();
   assert.equal(c.docs['scores/x~y'].aw, 2); assert.ok('builds/k' in c.docs);
+});
+test('launch speeds: add, move, remove, put back, and two devices agree', async () => {
+  const c = cloud(), disk = {}, a = device(c, disk), b = device(c), list = (s) => [...s.launches()].map((x) => [x.who, x.rpm].join(' '));
+  const first = a.addLaunch('one', 6090);                       // before the database answers
+  assert.deepEqual(list(a), ['one 6090']);
+  a.connect(() => {}); b.connect(() => {}); await wait();
+  assert.deepEqual(list(b), ['one 6090']);
+  a.moveLaunch(first, 'two'); await wait(); assert.deepEqual(list(b), ['two 6090']);
+  const was = b.launches()[0]; b.dropLaunch(first); await wait(); assert.deepEqual(list(a), []); assert.deepEqual(list(b), []);
+  b.putBack(was); await wait(); assert.deepEqual(list(a), ['two 6090']);
+  c.fail = true; a.addLaunch('one', 5000); await wait(); assert.equal(list(a).length, 2);
+  c.fail = false; a.addLaunch('one', 5100); await wait(); await wait(); assert.equal(Object.keys(c.docs).length, 3);
+  assert.deepEqual(JSON.parse(disk['bey-lab-launches-v1']), {});
+});
+test('launch speeds stay on the device when there is no database', async () => {
+  const disk = {}, a = device(null, disk); await a.connect(() => {});
+  a.addLaunch('two', 4500); assert.equal(device(null, disk).launches()[0].rpm, 4500);
 });

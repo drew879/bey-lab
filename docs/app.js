@@ -8,7 +8,7 @@
   const partName = (i, p) => (i === 0 ? nick(p) : i === 1 ? p : BITS[p].name);
   const owner = (i, p) => (i === 0 ? p : tables[i][p].from);
   const B = (s) => parse(s);
-  const VIEWS = ['tops', 'build', 'fights', 'best'];
+  const VIEWS = ['tops', 'build', 'fights', 'best', 'speed'];
   const BOX_TYPE = { wizard: 'Attack', shark: 'Attack', wyvern: 'Defense', drake: 'Attack', hammer: 'Balance', croc: 'Attack' };
 
   const SIX = [
@@ -43,10 +43,11 @@
 
   const S = { tab: 'tops', build: B(BOSS), red: B(PICKS[0][0]), blue: B(PICKS[0][1]), tray: null, last: null };
   const LS = 'bey-lab-v1';
-  const plain = () => ({ tab: S.tab, build: id(S.build), red: id(S.red), blue: id(S.blue) });
+  const plain = () => ({ tab: S.tab, build: id(S.build), red: id(S.red), blue: id(S.blue), ...SPEED.plain() });
   function restore(d) {
     if (!d || typeof d !== 'object') return;
     if (VIEWS.includes(d.tab)) S.tab = d.tab;
+    SPEED.restore(d);
     for (const k of ['build', 'red', 'blue']) S[k] = parse(d[k]) || S[k];
     if (share(S.red, S.blue)) { S.red = B(PICKS[0][0]); S.blue = B(PICKS[0][1]); }
   }
@@ -206,7 +207,7 @@
 
   // ---------- moving around
   function show(tab, top = true) {
-    S.tab = tab; remember();
+    S.tab = tab; remember(); if (tab !== 'speed') SPEED.leave();
     for (const v of VIEWS) $('#v-' + v).hidden = v !== tab;
     for (const a of document.querySelectorAll('nav a')) a.hash === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
     if (top) scrollTo(0, 0);
@@ -246,11 +247,11 @@
   function start(data) {
     try { restore(JSON.parse(localStorage.getItem(LS))); } catch {}
     restore(data);
-    drawTops(); drawBuild(); drawFights(); drawBest();
+    drawTops(); drawBuild(); drawFights(); drawBest(); SPEED.draw();
     const h = location.hash.slice(1);
     show(VIEWS.includes(h) ? h : S.tab, false);
     STORE.watch(() => { drawRing(); drawSaved(); const on = STORE.has(id(S.build)); $('#save').textContent = on ? 'Saved' : 'Save it'; $('#save').className = on ? 'dark' : ''; $('#save').setAttribute('aria-pressed', on); });
-    STORE.connect((ok) => { $('#sync').textContent = ok ? 'Saved builds and scores show up on every device that opens this page.' : 'Saved builds and scores stay on this device.'; });
+    STORE.connect((ok) => { $('#sync').textContent = ok ? 'Saved builds, scores and speeds show up on every device that opens this page.' : 'Saved builds, scores and speeds stay on this device.'; });
   }
   const hot = window.claude?.hot;
   hot?.snapshot?.(plain);

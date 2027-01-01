@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bey Lab</title>
-<meta name="claude:search" content="Bey Lab is a Beyblade X parts helper for a set of six tops. It shows which blade, ratchet and bit each stock top came with, lets you mix and match parts to build new combos, sets up fair fights between two builds, and lists tournament-proven combos. Bright sky blue page with sticker-style photos of the parts. Also: Beyblade combo builder, matchup maker, inventory.">
+<meta name="claude:search" content="Bey Lab is a Beyblade X parts helper for a set of six tops. It shows which blade, ratchet and bit each stock top came with, lets you mix and match parts to build new combos, sets up fair fights between two builds, lists tournament-proven combos, and clocks launch speed in RPM by listening to the top spin. Bright sky blue page with sticker-style photos of the parts. Also: Beyblade combo builder, matchup maker, launch speed meter, inventory.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#79cdff">
 <meta name="robots" content="noindex, nofollow">
@@ -17,7 +17,7 @@
 <header>
   <h1>Bey Lab</h1>
   <nav aria-label="Views">
-    <a href="#tops">Our tops</a><a href="#build">Build</a><a href="#fights">Fair fights</a><a href="#best">Best builds</a>
+    <a href="#tops">Our tops</a><a href="#build">Build</a><a href="#fights">Fair fights</a><a href="#best">Best builds</a><a href="#speed">Speed</a>
   </nav>
 </header>
 
@@ -104,9 +104,51 @@
       <claude-share></claude-share>
     </div>
   </section>
+
+  <section id="v-speed" hidden>
+    <h2 class="sr">Launch speed</h2>
+    <div id="gun" class="red">
+      <div id="who" role="group" aria-label="Who is launching?"><button>Player 1</button><button>Player 2</button></div>
+      <p id="say" role="status">Tap Start, then launch.</p>
+      <div class="dial"><img id="top" src="img/wizard.webp" alt=""></div>
+      <p id="whose">Launch speed</p>
+      <p class="num"><strong id="rpm">0</strong><span>RPM</span></p>
+      <p id="beat"></p>
+      <p id="now"></p>
+      <div class="meter" aria-hidden="true"><i id="lvl"></i></div>
+      <div class="buttons"><button id="listen" class="go">Start</button></div>
+      <div class="buttons small"><button id="swap" hidden></button><button id="oops" hidden></button></div>
+      <label class="turns"><input type="checkbox" id="turns"> Take turns after each launch</label>
+      <details id="names" hidden><summary>Change names</summary>
+        <div><label>Red<input id="name-one" maxlength="12" autocomplete="off" placeholder="Player 1"></label><label>Blue<input id="name-two" maxlength="12" autocomplete="off" placeholder="Player 2"></label></div>
+      </details>
+      <div id="nomic" hidden>
+        <h3 id="nomicwhy">This page can’t use the microphone yet.</h3>
+        <p><b>Did you just tap Allow?</b> Tap Start again.</p>
+        <p><b>Inside another app, like Claude?</b> The microphone doesn’t work there. Copy this link, open Safari and paste it at the top.</p>
+        <p id="link"></p>
+        <div class="buttons"><button id="copy" class="dark">Copy the link</button></div>
+      </div>
+    </div>
+    <div class="white">
+      <h2>Fastest launches</h2>
+      <div id="board"></div>
+    </div>
+    <div class="pad">
+      <h2>How to get a good reading</h2>
+      <ul class="say how">
+        <li><img src="img/H.webp" alt=""><span>Put the <b>Hexa bit</b> on Wand Wizard. Hexa hums, and that hum is how the page hears the speed.</span></li>
+        <li><img src="img/wizard.webp" alt=""><span>Use the <b>same top</b> for everyone, so the contest is only about the launch.</span></li>
+        <li><img src="img/1-60.webp" alt=""><span>Set the phone <b>right next to the stadium</b>. Stay quiet for two seconds after you launch.</span></li>
+      </ul>
+      <p class="fine" style="margin-top:20px;color:var(--ink)">We checked this against slow-motion video of a real launch on January 1, 2027. It read about 1% low. Nothing you say is recorded or saved. Only the speeds are.</p>
+    </div>
+  </section>
 </main>
 <script src="data.js"></script>
 <script src="store.js"></script>
+<script src="ear.js"></script>
+<script src="speed.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

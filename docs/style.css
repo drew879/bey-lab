@@ -152,6 +152,56 @@ button.b{background:var(--blue);border-color:var(--blue);color:#fff}
 .sources h2{margin-bottom:12px}
 .sources .fine{color:var(--ink)}
 
+/* speed */
+#v-speed{padding-top:0}
+#gun{margin-inline:calc(-1*max(16px,(100vw - 1160px)/2));padding:14px 16px 26px;color:#fff;text-align:center;transition:background .3s}
+#gun>*{max-width:560px;margin-inline:auto}
+#who{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#00000038;border-radius:14px;padding:4px}
+#who button{overflow-wrap:anywhere;padding:6px 8px;border:0;background:none;color:#fff;font:italic 800 28px/1 var(--head);min-height:52px}
+#who button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#say{font:italic 800 28px/1.1 var(--head);margin-top:16px;min-height:1.1em}
+.dial{width:clamp(130px,38vw,210px);margin-top:10px!important}
+.dial img{filter:drop-shadow(0 10px 0 #0000002e)}
+.busy .dial img,.hum .dial img{animation:whirl .5s linear infinite}
+.hum .dial img{animation-duration:.28s}
+@keyframes whirl{to{transform:rotate(360deg)}}
+#whose{margin-top:10px;font-weight:700}
+.num strong{display:block;font:italic 800 clamp(104px,33vw,190px)/.84 var(--head);font-variant-numeric:tabular-nums}
+.num span{display:block;font:italic 800 30px/1 var(--head);margin-top:6px}
+.num .pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6)}}
+#beat{font-weight:700;font-size:19px;margin-top:8px}
+#now{min-height:1.45em;font-variant-numeric:tabular-nums}
+.meter{height:8px;border-radius:99px;background:#00000038;overflow:hidden;margin-top:8px!important}
+.meter i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .09s linear}
+#gun button.go{background:#fff;border-color:#fff;color:var(--ink);font:italic 800 32px/1 var(--head);min-height:64px}
+#gun .small{margin-top:10px}
+#gun .small button{background:none;border-color:#fff;color:#fff}
+#gun :focus-visible{outline-color:#fff}
+.turns{display:flex;justify-content:center;align-items:center;gap:10px;min-height:48px;margin-top:8px!important;font-weight:700;cursor:pointer}
+.turns input{width:24px;height:24px;margin:0;accent-color:var(--ink)}
+#names{margin-top:4px!important;text-align:left}
+#names summary{margin-inline:auto}
+#names div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#names label{font-weight:700}
+#names input{display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 12px;border:0;border-radius:12px;background:#fff;color:var(--ink);font:700 18px/1.1 Barlow,system-ui,sans-serif}
+#nomic{background:#fff;color:var(--ink);border-radius:14px;padding:18px 16px;margin-top:12px;text-align:left}
+#nomic p{margin-top:10px}
+#nomic :focus-visible{outline-color:var(--ink)}
+#link{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;font-weight:700}
+#board{display:grid;gap:36px 56px;margin-top:18px}
+.lane{--c:var(--blue)}.lane.p1{--c:var(--red)}
+.lane h3{color:var(--c);font-size:32px;overflow-wrap:anywhere}
+.best{display:flex;align-items:baseline;gap:10px;font-weight:700}
+.best strong{font:italic 800 76px/1 var(--head);font-variant-numeric:tabular-nums}
+.lane ol{list-style:none;margin:12px 0 0;padding:0}
+.lane li{display:grid;grid-template-columns:58px minmax(0,1fr) 68px auto;align-items:center;gap:10px;border-top:1px solid var(--line);min-height:48px}
+.lane li b{font:italic 800 24px/1 var(--head);font-variant-numeric:tabular-nums}
+.lane li small{font-size:15px;color:var(--soft);text-align:right;white-space:nowrap}
+.lane li button{border:0;background:none;padding:8px 0 8px 6px;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.lane .bar i{background:var(--c)}
+.how{margin-top:18px;max-width:640px}
+
 @media(min-width:760px){
   .three{grid-template-columns:repeat(3,minmax(0,1fr))}
   .three .fight{padding:12px 8px}
@@ -164,7 +214,7 @@ button.b{background:var(--blue);border-color:var(--blue);color:#fff}
   .l-blade img{width:min(100%,270px)}
   .pick img{height:58px}
   .res{grid-template-columns:1fr 1fr}
-  .two{grid-template-columns:1fr 1fr}
+  .two,#board{grid-template-columns:1fr 1fr}
 }
 @media(max-width:400px){nav a{font-size:17px;padding:0 4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
